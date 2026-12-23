@@ -1,0 +1,40 @@
+version: 2.1
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: make deps
+      - run:
+          name: Run linter
+          command: make lint
+      - run:
+          name: Run tests
+          command: make test
+      - setup_remote_docker
+      - run:
+          name: Build and push Docker image
+          command: |
+            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            make docker_build
+            make docker_push
+
+  deploy:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Deploy placeholder
+          command: echo "Obraz wypchniety na Docker Hub - gotowy do wdrozenia w Azure Container Apps"
+
+workflows:
+  build-and-test:
+    jobs:
+      - build-and-test
+      - deploy:
+          requires:
+            - build-and-test
